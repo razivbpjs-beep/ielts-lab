@@ -123,6 +123,7 @@ p:last-child { margin-bottom: 0; }
   transition: top .15s ease;
 }
 .skip-link:focus { top: 1rem; }
+main:focus { outline: none; }
 
 .site-header {
   position: sticky; top: 0; z-index: 40;
@@ -377,6 +378,7 @@ p:last-child { margin-bottom: 0; }
   padding: .35rem .75rem; font-size: .8rem; font-weight: 600; color: var(--ink-soft); cursor: pointer;
 }
 .timer__presets button:hover { border-color: var(--brand); color: var(--brand); }
+.timer__presets button.is-active { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
 .timer__display.is-warning { color: var(--accent); }
 
 /* Mock-test sticky bar */

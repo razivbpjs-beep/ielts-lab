@@ -7,6 +7,7 @@
      04 exercise checking
      05 transcripts & audio (speech synthesis)
      06 practice timer
+     06b countdown timer (mock test)
      07 cue-card generator
      08 word counter
      09 footer year
@@ -32,18 +33,23 @@
   const navToggle = $(".nav-toggle");
   const navLinks = $("#nav-links");
   if (navToggle && navLinks) {
-    navToggle.addEventListener("click", () => {
-      const open = navLinks.classList.toggle("is-open");
+    const setMenu = (open) => {
+      navLinks.classList.toggle("is-open", open);
       navToggle.setAttribute("aria-expanded", String(open));
-    });
+      navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+
+    navToggle.addEventListener("click", () =>
+      setMenu(!navLinks.classList.contains("is-open"))
+    );
     navLinks.addEventListener("click", (e) => {
-      if (e.target.closest("a")) navLinks.classList.remove("is-open");
+      if (e.target.closest("a")) setMenu(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (navLinks.classList.contains("is-open") && !e.target.closest(".nav")) setMenu(false);
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && navLinks.classList.contains("is-open")) {
-        navLinks.classList.remove("is-open");
-        navToggle.setAttribute("aria-expanded", "false");
-      }
+      if (e.key === "Escape") setMenu(false);
     });
   }
 
@@ -51,18 +57,37 @@
   $$("[data-tabs]").forEach((tabs) => {
     const buttons = $$('[role="tab"]', tabs);
     const panels = $$('[role="tabpanel"]', tabs);
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        buttons.forEach((b) => {
-          const active = b === btn;
-          b.setAttribute("aria-selected", String(active));
-          b.tabIndex = active ? 0 : -1;
-        });
-        panels.forEach((panel) => {
-          panel.hidden = panel.id !== btn.getAttribute("aria-controls");
-        });
+
+    const select = (btn) => {
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute("aria-selected", String(active));
+        b.tabIndex = active ? 0 : -1;
       });
-    });
+      panels.forEach((panel) => {
+        panel.hidden = panel.id !== btn.getAttribute("aria-controls");
+      });
+    };
+
+    buttons.forEach((btn) => btn.addEventListener("click", () => select(btn)));
+
+    const list = $(".tabs__list", tabs);
+    if (list) {
+      list.addEventListener("keydown", (e) => {
+        const i = buttons.indexOf(document.activeElement);
+        if (i === -1) return;
+        let next = null;
+        if (e.key === "ArrowRight") next = (i + 1) % buttons.length;
+        else if (e.key === "ArrowLeft") next = (i - 1 + buttons.length) % buttons.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = buttons.length - 1;
+        if (next !== null) {
+          e.preventDefault();
+          buttons[next].focus();
+          select(buttons[next]);
+        }
+      });
+    }
   });
 
   /* 04 exercise checking -------------------------------------------------- */
@@ -79,6 +104,7 @@
     const scoreEl = $("[data-result-score]", form);
     const textEl = $("[data-result-text]", form);
     const answeredEl = $("[data-answered]");
+    if (resultBox) resultBox.setAttribute("aria-live", "polite");
 
     const isAnswered = (q) => {
       const radio = q.querySelector('input[type="radio"]:checked');
@@ -92,7 +118,21 @@
     };
     form.addEventListener("change", updateAnswered);
     form.addEventListener("input", updateAnswered);
+    form.addEventListener("reset", () => window.setTimeout(updateAnswered, 0));
     updateAnswered();
+
+    // If an answer changes after checking, clear the stale marking.
+    questions.forEach((q) => {
+      const clear = () => {
+        if (!q.classList.contains("is-correct") && !q.classList.contains("is-wrong")) return;
+        q.classList.remove("is-correct", "is-wrong");
+        const explain = q.querySelector(".explain");
+        if (explain) explain.hidden = true;
+        if (resultBox) resultBox.hidden = true;
+      };
+      q.addEventListener("change", clear);
+      q.addEventListener("input", clear);
+    });
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -105,36 +145,40 @@
         const field = q.querySelector('input[type="text"], input[type="number"], select');
         const raw = radio ? radio.value : field ? field.value : "";
         const value = normalize(raw);
-        const isAnswered = value !== "";
-        const isCorrect = isAnswered && accepted.includes(value);
+        const isFilled = value !== "";
+        const isCorrect = isFilled && accepted.includes(value);
 
-        if (isAnswered) answered += 1;
+        if (isFilled) answered += 1;
         if (isCorrect) correct += 1;
 
         q.classList.toggle("is-correct", isCorrect);
-        q.classList.toggle("is-wrong", isAnswered && !isCorrect);
+        q.classList.toggle("is-wrong", isFilled && !isCorrect);
 
         const explain = q.querySelector(".explain");
-        if (explain) explain.hidden = !isAnswered;
+        if (explain) explain.hidden = !isFilled;
       });
 
       if (resultBox && scoreEl) {
         const pct = Math.round((correct / questions.length) * 100);
+        const unanswered = questions.length - answered;
         scoreEl.textContent = correct + " / " + questions.length;
         resultBox.hidden = false;
         resultBox.classList.toggle("is-good", pct >= 80);
         resultBox.classList.toggle("is-low", pct < 50);
+
         if (textEl) {
           if (form.dataset.band === "reading") {
             textEl.textContent =
               "Estimated band " + readingBand(correct).toFixed(1) + " · " + pct + "% correct";
+          } else if (pct >= 80) {
+            textEl.textContent = "Excellent – you're ready to move on.";
+          } else if (pct >= 50) {
+            textEl.textContent = "Good start – read the explanations and try again.";
           } else {
-            textEl.textContent =
-              pct >= 80
-                ? "Excellent – you're ready to move on."
-                : pct >= 50
-                ? "Good start – read the explanations and try again."
-                : "Keep practising – review the notes above, then retry.";
+            textEl.textContent = "Keep practising – review the notes above, then retry.";
+          }
+          if (unanswered > 0) {
+            textEl.textContent += " · " + unanswered + " left blank";
           }
         }
       }
@@ -165,27 +209,64 @@
   });
 
   const canSpeak = "speechSynthesis" in window;
+  let activeSpeak = null; // { btn, original }
+  let speakKeepAlive = null;
+
+  const stopSpeaking = () => {
+    const current = activeSpeak;
+    activeSpeak = null;
+    if (speakKeepAlive) {
+      window.clearInterval(speakKeepAlive);
+      speakKeepAlive = null;
+    }
+    if (canSpeak) window.speechSynthesis.cancel();
+    if (current) current.btn.textContent = current.original;
+  };
 
   $$("[data-speak]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = document.getElementById(btn.dataset.speak);
       if (!target) return;
+
+      // Clicking the active button stops playback.
+      if (activeSpeak && activeSpeak.btn === btn) {
+        stopSpeaking();
+        return;
+      }
+      stopSpeaking();
+
       if (!canSpeak) {
         btn.textContent = "Audio not supported here";
         return;
       }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(
-        target.textContent.replace(/\s+/g, " ").trim()
-      );
-      utterance.lang = "en-GB";
-      utterance.rate = 0.95;
-      const original = btn.dataset.label || btn.textContent;
-      btn.dataset.label = original;
-      utterance.onend = () => { btn.textContent = original; };
-      utterance.onerror = () => { btn.textContent = original; };
-      btn.textContent = "⏹ Stop & replay";
-      window.speechSynthesis.speak(utterance);
+
+      const original = btn.textContent;
+      const text = target.textContent.replace(/\s+/g, " ").trim();
+      // Queue sentence by sentence: long single utterances are cut off in Chrome.
+      const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+      activeSpeak = { btn, original };
+      btn.textContent = "⏹ Stop";
+
+      sentences.forEach((sentence, i) => {
+        const utterance = new SpeechSynthesisUtterance(sentence.trim());
+        utterance.lang = "en-GB";
+        utterance.rate = 0.95;
+        if (i === sentences.length - 1) {
+          const done = () => {
+            if (activeSpeak && activeSpeak.btn === btn) stopSpeaking();
+          };
+          utterance.onend = done;
+          utterance.onerror = done;
+        }
+        window.speechSynthesis.speak(utterance);
+      });
+
+      // Chrome sometimes halts long speech; a pause/resume nudge keeps it going.
+      speakKeepAlive = window.setInterval(() => {
+        if (!window.speechSynthesis.speaking) return;
+        window.speechSynthesis.pause();
+        window.speechSynthesis.resume();
+      }, 10000);
     });
   });
 
@@ -194,6 +275,7 @@
     const display = $("[data-timer-display]", timer);
     const startBtn = $("[data-timer-start]", timer);
     const resetBtn = $("[data-timer-reset]", timer);
+    const presets = $$("[data-preset-seconds]", timer);
     if (!display || !startBtn) return;
 
     let total = 120;
@@ -205,54 +287,60 @@
       const s = remaining % 60;
       display.textContent = m + ":" + String(s).padStart(2, "0");
     };
-
-    const stop = () => {
+    const markPreset = () =>
+      presets.forEach((p) =>
+        p.classList.toggle("is-active", Number(p.dataset.presetSeconds) === total)
+      );
+    const stop = (label) => {
       if (interval) window.clearInterval(interval);
       interval = null;
-      startBtn.textContent = "Start";
-    };
-
-    const tick = () => {
-      remaining -= 1;
-      render();
-      if (remaining <= 0) {
-        stop();
-        display.classList.add("is-done");
-        display.textContent = "Time's up!";
-      }
+      startBtn.textContent = label || "Start";
     };
 
     startBtn.addEventListener("click", () => {
-      if (interval) { stop(); return; }
+      if (interval) {
+        stop(remaining > 0 ? "Resume" : "Start");
+        return;
+      }
       if (remaining <= 0) {
         remaining = total;
         display.classList.remove("is-done");
         render();
       }
-      interval = window.setInterval(tick, 1000);
+      interval = window.setInterval(() => {
+        remaining -= 1;
+        render();
+        if (remaining <= 0) {
+          stop("Start");
+          display.classList.add("is-done");
+          display.textContent = "Time's up!";
+        }
+      }, 1000);
       startBtn.textContent = "Pause";
     });
 
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        stop();
+        stop("Start");
         remaining = total;
         display.classList.remove("is-done");
         render();
       });
     }
 
-    $$("[data-preset-seconds]", timer).forEach((preset) => {
+    presets.forEach((preset) => {
       preset.addEventListener("click", () => {
-        stop();
+        stop("Start");
         total = Number(preset.dataset.presetSeconds) || 120;
         remaining = total;
         display.classList.remove("is-done");
+        markPreset();
         render();
       });
     });
 
     render();
+    markPreset();
   });
 
   /* 06b countdown timer (mock test) ---------------------------------------- */
@@ -280,20 +368,28 @@
       display.classList.remove("is-done");
     };
 
-    const stop = () => {
+    const stop = (label) => {
       if (interval) window.clearInterval(interval);
       interval = null;
-      if (startBtn) startBtn.textContent = "Start";
+      if (startBtn) startBtn.textContent = label || "Start";
     };
 
     if (startBtn) {
       startBtn.addEventListener("click", () => {
-        if (interval) { stop(); return; }
+        if (interval) {
+          stop(remaining > 0 ? "Resume" : "Start");
+          return;
+        }
         if (remaining <= 0) remaining = total;
         render();
         interval = window.setInterval(() => {
           remaining -= 1;
-          if (remaining <= 0) { remaining = 0; render(); stop(); return; }
+          if (remaining <= 0) {
+            remaining = 0;
+            render();
+            stop("Start");
+            return;
+          }
           render();
         }, 1000);
         startBtn.textContent = "Pause";
@@ -302,7 +398,7 @@
 
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        stop();
+        stop("Start");
         remaining = total;
         render();
       });
@@ -338,7 +434,8 @@
         points: ["what it is", "when you got it", "how you use it", "and explain how it changed your habits"],
       },
     ];
-    let last = -1;
+    // The page starts with card 0, so avoid repeating it on the first click.
+    let last = 0;
 
     cueNext.addEventListener("click", () => {
       let index = Math.floor(Math.random() * cards.length);
