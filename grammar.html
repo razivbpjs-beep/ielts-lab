@@ -445,6 +445,30 @@
           </div>
         </form>
 
+        <div class="section-head" style="margin-top:3rem">
+          <span class="eyebrow">Flashcards</span>
+          <h2>Spaced repetition</h2>
+          <p class="lead">Review academic words at increasing intervals. Your progress is saved in this browser.</p>
+        </div>
+
+        <div class="card" data-srs style="max-width:720px">
+          <div class="srs__head">
+            <span class="badge">Deck · academic vocabulary</span>
+            <span class="small muted" data-srs-status>0 due today</span>
+          </div>
+          <h3 class="srs__word" data-srs-word>mitigate</h3>
+          <p class="srs__meaning" data-srs-meaning hidden></p>
+          <p class="small muted" data-srs-hint>Reveal the meaning, then rate how well you knew it.</p>
+          <div class="srs__actions">
+            <button class="btn btn--primary btn--sm" type="button" data-srs-show>Show meaning</button>
+            <button class="btn btn--ghost btn--sm" type="button" data-srs-again hidden>Again</button>
+            <button class="btn btn--ghost btn--sm" type="button" data-srs-hard hidden>Hard</button>
+            <button class="btn btn--primary btn--sm" type="button" data-srs-good hidden>Good</button>
+            <button class="btn btn--ghost btn--sm" type="button" data-srs-easy hidden>Easy</button>
+            <button class="btn btn--ghost btn--sm" type="button" data-srs-reset style="margin-left:auto">Reset deck</button>
+          </div>
+        </div>
+
         <div class="module-nav">
           <a href="speaking.html"><span>Previous module</span>← Speaking</a>
           <a class="next" href="index.html"><span>Back to</span>Home →</a>
@@ -462,6 +486,7 @@
     </div>
   </footer>
 
+  <script src="js/storage.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

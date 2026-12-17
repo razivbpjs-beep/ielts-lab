@@ -98,17 +98,21 @@ test is playable end to end.
 **Goal:** practice that remembers where you left off – without an account.
 
 **Tasks**
-- [ ] Small `storage.js` helper: `get(key, fallback)` / `set(key, value)` with
-      try/catch for private browsing.
-- [ ] Save each exercise's last score and completion date; show it on the card.
-- [ ] Remember in-progress answers so a reload restores them.
-- [ ] "Reset progress" button on each exercise.
-- [ ] Home page: a simple progress panel (exercises done, best scores).
-- [ ] Replace the static flashcard deck with spaced repetition
-      (again / hard / good / easy, next-review date per word).
+- [x] Small `storage.js` helper: `get(key, fallback)` / `set(key, value)` with
+      try/catch for private browsing (falls back to in-memory).
+- [x] Save each exercise's last score and completion date; shown under the
+      exercise (“Last: 7 / 8 · 1 Dec 2026”).
+- [x] Remember in-progress answers so a reload restores them (plus essay
+      drafts saved as you type).
+- [x] “Reset progress” button on each exercise.
+- [x] Home page: a progress panel (exercises attempted, best score, recent
+      results).
+- [x] Spaced repetition (again / hard / good / easy, next-review date per
+      word) added to `grammar.html` as the flashcard deck.
 
 **Done when:** scores and answers survive a page reload, and the home page
 shows real progress.
+*(All covered by `scripts/regression.js`, including restore, save, reset and SRS.)*
 
 ---
 

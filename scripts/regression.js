@@ -30,6 +30,7 @@ if (!browser) {
 
 /* Injected before js/main.js: error capture + a speech-synthesis stub. */
 const STUB = `<script>
+  try { window.localStorage.clear(); } catch (e) {}
   window.__errors = [];
   window.addEventListener("error", function (e) { window.__errors.push(e.message); });
   window.__spoken = [];
@@ -54,6 +55,21 @@ const STUB = `<script>
   });
 </script>`;
 
+/* Seeded storage for tests that need existing saved data (runs before main.js). */
+const preloads = {
+  "index.html": `
+    try {
+      localStorage.setItem("ieltslab:exercise:reading.html:0", JSON.stringify({ answers: {}, score: 7, total: 8, date: "2026-12-01T10:00:00.000Z" }));
+    } catch (e) {}
+  `,
+  "reading.html": `
+    try {
+      var page = location.pathname.split("/").pop();
+      localStorage.setItem("ieltslab:exercise:" + page + ":0", JSON.stringify({ answers: { r1: "FALSE" }, score: null, total: null, date: null }));
+    } catch (e) {}
+  `,
+};
+
 /* One suite of assertions per page. Runs in the browser, inside an async IIFE. */
 const suites = {
   "index.html": `
@@ -64,6 +80,7 @@ const suites = {
     assert("menu opens with aria state", links.classList.contains("is-open") && toggle.getAttribute("aria-expanded") === "true" && toggle.getAttribute("aria-label") === "Close menu");
     toggle.click();
     assert("menu closes", !links.classList.contains("is-open") && toggle.getAttribute("aria-expanded") === "false");
+    assert("progress panel reads saved scores", document.querySelector("[data-progress-content]").textContent.indexOf("7 / 8") !== -1);
   `,
 
   "writing.html": `
@@ -82,6 +99,8 @@ const suites = {
     ta.value = "one two three four";
     ta.dispatchEvent(new Event("input", { bubbles: true }));
     assert("word counter counts 4 words", document.querySelector("[data-word-count]").textContent === "4");
+    const draftKey = "ieltslab:draft:" + location.pathname.split("/").pop() + ":0";
+    assert("essay draft is saved", JSON.parse(localStorage.getItem(draftKey) || '""') === "one two three four");
 
     const quiz = document.querySelector("[data-check]");
     const q1 = quiz.querySelectorAll(".q")[0];
@@ -100,7 +119,7 @@ const suites = {
   "reading.html": `
     const form = document.querySelector("[data-check]");
     const qs = form.querySelectorAll(".q");
-    qs[0].querySelector('input[value="FALSE"]').checked = true;
+    assert("saved answer is restored on load", qs[0].querySelector('input[value="FALSE"]').checked);
     qs[1].querySelector('input[value="FALSE"]').checked = true;
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     assert("score counts only correct answers", form.querySelector("[data-result-score]").textContent === "1 / 8");
@@ -108,9 +127,17 @@ const suites = {
     assert("wrong question is marked", qs[1].classList.contains("is-wrong"));
     assert("blank question has no explanation", qs[2].querySelector(".explain").hidden === true);
     assert("blank questions are reported", form.querySelector("[data-result-text]").textContent.includes("6 left blank"));
+    const key = "ieltslab:exercise:" + location.pathname.split("/").pop() + ":0";
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    assert("score is saved after checking", saved.score === 1 && saved.total === 8);
+    assert("saved-score label appears", form.querySelector("[data-saved]").textContent.indexOf("1 / 8") !== -1);
     form.querySelector('button[type="reset"]').click();
     await wait(50);
     assert("reset clears the result", form.querySelector("[data-result]").hidden && !qs[0].classList.contains("is-correct"));
+    form.querySelector("[data-clear-progress]").click();
+    await wait(50);
+    assert("reset progress clears storage", localStorage.getItem(key) === null);
+    assert("reset progress clears the form", !qs[0].querySelector('input[value="FALSE"]').checked);
   `,
 
   "speaking.html": `
@@ -225,6 +252,17 @@ const suites = {
     });
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     assert("grammar quiz scores 5/5", form.querySelector("[data-result-score]").textContent === "5 / 5");
+
+    const srs = document.querySelector("[data-srs]");
+    const wordEl = srs.querySelector("[data-srs-word]");
+    const meaning = srs.querySelector("[data-srs-meaning]");
+    const firstWord = wordEl.textContent;
+    srs.querySelector("[data-srs-show]").click();
+    assert("SRS reveals the meaning", !meaning.hidden && meaning.textContent.length > 0);
+    srs.querySelector("[data-srs-good]").click();
+    const srsState = JSON.parse(localStorage.getItem("ieltslab:srs:grammar") || "{}");
+    assert("SRS saves the grade", Boolean(srsState[firstWord]) && srsState[firstWord].due > Date.now());
+    assert("SRS moves to the next card", wordEl.textContent !== firstWord);
   `,
 
   "404.html": `
@@ -257,9 +295,10 @@ for (const [page, tests] of Object.entries(suites)) {
   const source = fs.readFileSync(path.join(root, page), "utf8");
   const temp = path.join(root, ".__regression-" + page);
 
+  const preload = preloads[page] ? "\n<script>" + preloads[page] + "</script>" : "";
   let html = source.replace(
     '<script src="js/main.js"></script>',
-    STUB + '\n  <script src="js/main.js"></script>'
+    STUB + preload + '\n  <script src="js/main.js"></script>'
   );
   html = html.replace("</body>", "<script>" + runner(tests) + "</script>\n</body>");
   fs.writeFileSync(temp, html, "utf8");

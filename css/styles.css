@@ -348,6 +348,18 @@ main:focus { outline: none; }
 .result.is-low { background: var(--accent-soft); border-color: #f0c6ad; }
 .result.is-low strong { color: #a8461a; }
 
+.exercise__saved { margin-left: auto; font-size: .8rem; color: var(--muted); }
+.exercise__saved b { color: var(--ink-soft); }
+.progress-rows { display: grid; gap: .5rem; }
+.progress-rows .counter__row b { font-size: 1rem; }
+.srs__head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .5rem; flex-wrap: wrap; margin-bottom: .75rem;
+}
+.srs__word { font-size: 2.1rem; margin: .25rem 0 .5rem; letter-spacing: -.02em; }
+.srs__meaning { color: var(--ink-soft); font-size: .98rem; }
+.srs__actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+
 /* 08 tabs, transcripts, timer -------------------------------------------- */
 .tabs { margin: 1.25rem 0; }
 .tabs__list { display: flex; flex-wrap: wrap; gap: .2rem; border-bottom: 1px solid var(--line-strong); }
