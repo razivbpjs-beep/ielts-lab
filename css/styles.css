@@ -555,6 +555,37 @@ td b { color: var(--ink); }
   .module-nav { flex-direction: column; }
   .module-nav .next { margin-left: 0; text-align: left; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
+
+  /* tighter phone layout */
+  .page-hero { padding: 2rem 0 1.5rem; }
+  .hero { padding-bottom: 2.25rem; }
+  .hero-panel { padding: 1rem; }
+  .mock-bar__inner { gap: .5rem; }
+  .mock-bar .badge { display: none; }
+  .mock-bar .timer__display { font-size: 1.3rem; }
+  .mock-bar__actions { margin-left: 0; width: 100%; }
+  .mock-bar__actions .btn { flex: 1 1 auto; }
+  .passage { padding: 1.15rem 1.2rem; font-size: .97rem; line-height: 1.7; }
+  .sample { padding: .85rem 1rem; }
+  .cue-card { padding: 1.1rem 1.2rem; box-shadow: 4px 4px 0 rgba(23, 32, 46, .12); }
+  .figure { padding: .75rem; }
+  .option { padding: .55rem .6rem; }
+  table { min-width: 520px; font-size: .84rem; }
+  th, td { padding: .55rem .6rem; }
+  .table-wrap, .tabs__list { -webkit-overflow-scrolling: touch; }
+  .tabs__list { flex-wrap: nowrap; overflow-x: auto; }
+  .tab { white-space: nowrap; }
+  .q input[type="text"], .q input[type="number"], .q select, .counter textarea { font-size: 16px; }
+}
+
+@media (max-width: 480px) {
+  .container { width: calc(100% - 2rem); }
+  .btn { padding: .6rem .95rem; }
+  .q__num { min-width: 1.35rem; height: 1.35rem; font-size: .72rem; }
+  .mock-bar .timer__display { font-size: 1.1rem; }
+  .hero-actions .btn { flex: 1 1 100%; }
+  .exercise__head .badge { margin-left: 0; }
+  .footer-links { gap: .6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
