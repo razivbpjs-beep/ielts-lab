@@ -18,7 +18,7 @@
   --accent-soft: #fdeee5;
   --ink: #17202e;
   --ink-soft: #39465a;
-  --muted: #6b7689;
+  --muted: #5c6779;
   --line: #e4e2da;
   --line-strong: #d3d0c5;
   --bg: #faf9f5;
@@ -52,6 +52,14 @@ img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid rgba(36, 86, 166, .55);
+  outline-offset: 2px;
+}
 
 /* 02 typography & utils --------------------------------------------------- */
 h1, h2, h3, h4 {

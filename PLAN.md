@@ -25,6 +25,8 @@ continue.
 Recommended order: **0 → 1 → 2 → 3 → 4**.
 Phase 1 adds the most learning value; Phase 2 makes practice repeatable.
 
+**Status (18 Dec 2026):** Phases 0–2 are complete. Phase 3 is next.
+
 ---
 
 ## Phase 0 – Clean up & foundation
@@ -32,9 +34,8 @@ Phase 1 adds the most learning value; Phase 2 makes practice repeatable.
 **Goal:** a solid base before adding features.
 
 **Tasks**
-- [ ] Decide the single home project. `engnova/` and `ielts-lab/` overlap – keep
-      `ielts-lab/` as the exercise site and either archive or delete `engnova/`.
-      *(Waiting on your decision – nothing else depends on it.)*
+- [x] Decide the single home project: keep `ielts-lab/`; `engnova/` has been
+      deleted.
 - [x] Add `404.html`.
 - [x] Add Open Graph + Twitter meta tags to every page (`og:title`,
       `og:description`, `theme-color`). `og:image` and `og:url` are deferred to
@@ -47,7 +48,7 @@ Phase 1 adds the most learning value; Phase 2 makes practice repeatable.
 - [x] Replace the inline favicon data URI with `favicon.svg`.
 
 **Done when:** all pages validate, no dead code, one clear project folder.
-*(All pages validate and the check script passes. Only the folder decision is open.)*
+*(Complete: all pages validate, the check script passes, and only `ielts-lab/` remains.)*
 
 ---
 
@@ -74,7 +75,13 @@ Phase 1 adds the most learning value; Phase 2 makes practice repeatable.
 - [x] Review: each question is marked, with the correct answer and explanation.
 - [ ] Add a second mock set (Listening) later.
 
-*(The mock is linked from the Reading module. Remaining Phase 1 work: 1.1 more drills, 1.3 writing visuals, 1.4 grammar module.)*
+*(The mock is linked from the Reading module and the Exercises library.)*
+
+**1.1b Page-per-exercise restructure**
+- [x] Every checked exercise moved to its own page (`*-exercise-*.html`), with
+      the module pages kept as study notes + exercise indexes.
+- [x] `exercises.html`: a library of all 16 exercises grouped by module, with
+      question counts and question types.
 
 **1.3 Writing visuals & models**
 - [x] Draw Task 1 visuals with inline SVG: line graph, bar chart, pie
@@ -141,8 +148,9 @@ record a speaking answer in the same session.
 **Goal:** make it pleasant, accessible and dependable everywhere.
 
 **Tasks**
-- [ ] Accessibility pass: arrow-key navigation for tabs, focus-visible styles,
-      correct labels, contrast check (WCAG AA).
+- [x] Accessibility pass: arrow-key navigation for tabs, focus-visible styles,
+      correct labels and a WCAG AA contrast check – all verified by
+      `scripts/check.js`.
 - [ ] Dark mode via `prefers-color-scheme` plus a manual toggle.
 - [ ] Print stylesheet for notes, tables and band descriptors.
 - [ ] PWA: `manifest.webmanifest` + service worker for offline use.
