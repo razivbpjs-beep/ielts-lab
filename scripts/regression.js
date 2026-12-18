@@ -62,7 +62,7 @@ const preloads = {
       localStorage.setItem("ieltslab:exercise:reading.html:0", JSON.stringify({ answers: {}, score: 7, total: 8, date: "2026-12-01T10:00:00.000Z" }));
     } catch (e) {}
   `,
-  "reading.html": `
+  "reading-exercise-1.html": `
     try {
       var page = location.pathname.split("/").pop();
       localStorage.setItem("ieltslab:exercise:" + page + ":0", JSON.stringify({ answers: { r1: "FALSE" }, score: null, total: null, date: null }));
@@ -101,7 +101,9 @@ const suites = {
     assert("word counter counts 4 words", document.querySelector("[data-word-count]").textContent === "4");
     const draftKey = "ieltslab:draft:" + location.pathname.split("/").pop() + ":0";
     assert("essay draft is saved", JSON.parse(localStorage.getItem(draftKey) || '""') === "one two three four");
+  `,
 
+  "writing-exercise-1.html": `
     const quiz = document.querySelector("[data-check]");
     const q1 = quiz.querySelectorAll(".q")[0];
     const sel = q1.querySelector("select");
@@ -116,7 +118,7 @@ const suites = {
     assert("editing a checked answer hides the old score", quiz.querySelector("[data-result]").hidden);
   `,
 
-  "reading.html": `
+  "reading-exercise-1.html": `
     const form = document.querySelector("[data-check]");
     const qs = form.querySelectorAll(".q");
     assert("saved answer is restored on load", qs[0].querySelector('input[value="FALSE"]').checked);
@@ -174,7 +176,7 @@ const suites = {
     window.__holdSpeech = false;
   `,
 
-  "listening.html": `
+  "listening-exercise-1.html": `
     const toggle = document.querySelector("[data-toggle]");
     const t = document.getElementById(toggle.dataset.toggle);
     toggle.click();
@@ -190,14 +192,16 @@ const suites = {
     speakBtn.click();
     assert("audio stops", speakBtn.textContent === original);
     window.__holdSpeech = false;
+  `,
 
-    const set2 = document.querySelectorAll("[data-check]")[1];
-    const first = set2.querySelector(".q");
+  "listening-exercise-2.html": `
+    const form = document.querySelector("[data-check]");
+    const first = form.querySelector(".q");
     const mapSelect = first.querySelector("select");
     mapSelect.value = "E";
     mapSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    set2.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    assert("second listening set scores 1/10", set2.querySelector("[data-result-score]").textContent === "1 / 10");
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    assert("map-labelling set scores 1/10", form.querySelector("[data-result-score]").textContent === "1 / 10");
   `,
 
   "mock-test.html": `
@@ -243,16 +247,6 @@ const suites = {
   `,
 
   "grammar.html": `
-    const form = document.querySelector("[data-check]");
-    form.querySelectorAll(".q").forEach((q) => {
-      const accepted = q.dataset.answer.split("|")[0].toLowerCase();
-      const select = q.querySelector("select");
-      const opt = Array.from(select.options).find((o) => o.value.toLowerCase() === accepted);
-      if (opt) select.value = opt.value;
-    });
-    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    assert("grammar quiz scores 5/5", form.querySelector("[data-result-score]").textContent === "5 / 5");
-
     const srs = document.querySelector("[data-srs]");
     const wordEl = srs.querySelector("[data-srs-word]");
     const meaning = srs.querySelector("[data-srs-meaning]");
@@ -263,6 +257,18 @@ const suites = {
     const srsState = JSON.parse(localStorage.getItem("ieltslab:srs:grammar") || "{}");
     assert("SRS saves the grade", Boolean(srsState[firstWord]) && srsState[firstWord].due > Date.now());
     assert("SRS moves to the next card", wordEl.textContent !== firstWord);
+  `,
+
+  "grammar-exercise-1.html": `
+    const form = document.querySelector("[data-check]");
+    form.querySelectorAll(".q").forEach((q) => {
+      const accepted = q.dataset.answer.split("|")[0].toLowerCase();
+      const select = q.querySelector("select");
+      const opt = Array.from(select.options).find((o) => o.value.toLowerCase() === accepted);
+      if (opt) select.value = opt.value;
+    });
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    assert("grammar quiz scores 5/5", form.querySelector("[data-result-score]").textContent === "5 / 5");
   `,
 
   "404.html": `
